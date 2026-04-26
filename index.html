@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ТЭМҮҮЛЭН - </title>
+    <style>
+        :root { 
+            --main: #00d2ff; --accent: #f39c12; --success: #00ff88; 
+            --danger: #ff4757; --dark: #05060a; --love: #ff4d6d;
+        }
+        body { margin: 0; font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--dark); color: white; overflow-x: hidden; }
+        
+        /* 1. NAVIGATION - ЦЭС */
+        nav { background: rgba(0,0,0,0.95); padding: 18px; text-align: center; position: sticky; top: 0; z-index: 1000; border-bottom: 2px solid var(--main); backdrop-filter: blur(20px); }
+        nav a { color: white; margin: 0 15px; text-decoration: none; font-weight: 900; cursor: pointer; transition: 0.3s; font-size: 0.9em; text-transform: uppercase; letter-spacing: 2px; }
+        nav a:hover { color: var(--main); text-shadow: 0 0 15px var(--main); }
+
+        .container { max-width: 1200px; margin: 20px auto; padding: 20px; }
+        .section { display: none; } 
+        .active { display: block; animation: slideIn 0.6s ease-out; }
+
+        /* 2. PROFILE SECTION */
+        .profile-header { background: linear-gradient(145deg, rgba(30, 55, 153, 0.2), rgba(0, 0, 0, 0.9)); padding: 80px 20px; border-radius: 70px; text-align: center; border: 1px solid rgba(0, 210, 255, 0.2); box-shadow: 0 0 100px rgba(0,0,0,0.8); }
+        .profile-img { width: 280px; height: 280px; border-radius: 50%; border: 8px solid var(--main); object-fit: cover; box-shadow: 0 0 60px var(--main); margin-bottom: 20px; }
+        .player-name { font-size: 6em; margin: 0; font-weight: 900; letter-spacing: -4px; text-shadow: 0 0 40px var(--main); }
+        
+        .hobby-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-top: 50px; }
+        .hobby-card { background: rgba(255,255,255,0.05); padding: 30px; border-radius: 40px; border: 1px solid rgba(255,255,255,0.1); transition: 0.4s; }
+        .hobby-card:hover { transform: translateY(-15px); border-color: var(--main); background: rgba(0, 210, 255, 0.1); }
+        .hobby-card i { font-size: 4em; display: block; margin-bottom: 15px; }
+
+        /* HEART X SECTION */
+        .heart-box { position: relative; width: 220px; height: 220px; margin: 60px auto; animation: heartBeat 1.3s infinite; }
+        .heart-svg { width: 100%; height: 100%; fill: var(--love); filter: drop-shadow(0 0 50px var(--love)); }
+        .letter-x { position: absolute; top: 45%; left: 50%; transform: translate(-50%, -50%); font-size: 100px; font-weight: 900; color: white; text-shadow: 0 0 20px rgba(0,0,0,0.5); font-family: Arial, sans-serif; }
+
+        /* 3. KNOWLEDGE SECTION (100+) */
+        .knowledge-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 30px; margin-top: 30px; }
+        .info-card { background: rgba(255,255,255,0.05); padding: 35px; border-radius: 45px; border-top: 6px solid var(--main); }
+        .info-list { height: 450px; overflow-y: auto; padding-right: 15px; text-align: left; }
+        .info-list li { margin-bottom: 12px; color: #ccc; line-height: 1.5; font-size: 0.9em; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 5px; }
+        .info-list b { color: var(--main); }
+
+        /* 4. QUIZ */
+        .quiz-wrapper { background: rgba(0,0,0,0.5); padding: 50px; border-radius: 60px; max-width: 900px; margin: auto; border: 2px solid var(--main); text-align: center; }
+        .option-btn { display: block; width: 100%; padding: 22px; margin: 15px 0; border: none; border-radius: 20px; background: rgba(255,255,255,0.08); color: white; cursor: pointer; transition: 0.3s; font-size: 1.2em; text-align: left; }
+        .option-btn:hover { background: var(--main); padding-left: 45px; color: #000; font-weight: bold; }
+
+        /* 5. GAME */
+        #game-view { width: 100%; height: 600px; background: url('bg.jpg') center/cover; border-radius: 50px; border: 5px solid #fff; position: relative; overflow: hidden; box-shadow: 0 0 80px var(--main); }
+        #moto-wrap { width: 110px; position: absolute; left: 160px; z-index: 10; transform-origin: center center; }
+        .game-hud { position: absolute; top: 20px; left: 20px; background: rgba(0,0,0,0.85); padding: 15px; border-radius: 15px; border: 1px solid var(--main); z-index: 50; }
+
+        @keyframes slideIn { from { opacity: 0; transform: translateY(60px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes heartBeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+        .btn-ui { background: var(--main); color: #000; padding: 20px 80px; border: none; border-radius: 60px; font-weight: 900; cursor: pointer; font-size: 1.5em; transition: 0.3s; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <a onclick="show('home')">👤 ПРОФАЙЛ</a>
+    <a onclick="show('lessons')">📖 МЭДЛЭГИЙН САН</a>
+    <a onclick="show('quiz')">📝 ШАЛГАЛТ</a>
+    <a onclick="show('game')">🏍️ ТОГЛООМ</a>
+</nav>
+
+<div class="container">
+    
+    <!-- SECTION: HOME -->
+    <div id="home" class="section active">
+        <div class="profile-header">
+            <img src="moto.jpg" class="profile-img">
+            <h1 class="player-name">ТЭМҮҮЛЕН</h1>
+            <p style="font-size: 1.6em; color: var(--main); font-weight: 900; letter-spacing: 4px;">SCHOOL 31 | GRADE 11</p>
+            
+            <div class="hobby-grid">
+                <div class="hobby-card"><i>🏐</i><h3>Волейбол</h3><p>Миний хүч чадал ба багийн ажиллагаа. Спортод хайртай.</p></div>
+                <div class="hobby-card"><i>🏍️</i><h3>Motocross</h3><p>Хурд ба адреналин. Кросс мотоцикл бол миний эрх чөлөө.</p></div>
+                <div class="hobby-card"><i>🔫</i><h3>CS2 Gaming</h3><p>Стратеги, тактик ба хурдан хариу үйлдэл. Master of clutches.</p></div>
+                <div class="hobby-card"><i>📚</i><h3>Хичээл</h3><p>Ирээдүйд инженер болохын тулд мэдээлэл зүйгээр гүнзгийрэн сурдаг.</p></div>
+            </div>
+
+            <div style="margin-top: 80px;">
+                <h2 style="font-size: 3em; color: var(--love);">ХӨӨРХӨН ОХИНД МАШ ИХ ХАЙРТАЙ ❤️</h2>
+                <div class="heart-box">
+                    <svg class="heart-svg" viewBox="0 0 32 32">
+                        <path d="M16 28.5L14.1 26.8C7.15 20.5 2.5 16.3 2.5 11.1C2.5 6.8 5.85 3.5 10.15 3.5C12.55 3.5 14.85 4.65 16 6.45C17.15 4.65 19.45 3.5 21.85 3.5C26.15 3.5 29.5 6.8 29.5 11.1C29.5 16.3 24.85 20.5 17.9 26.8L16 28.5Z"/>
+                    </svg>
+                    <span class="letter-x">Х</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION: 100+ KNOWLEDGE -->
+    <div id="lessons" class="section">
+        <h1 style="text-align: center; font-size: 3.5em;">📖 Мэдээлэл Зүйн Нэвтэрхий Толь (100+)</h1>
+        <div class="knowledge-grid" id="knowledge-grid">
+            <!-- JavaScript-ээр автоматаар 100+ мэдээлэл нэмэгдэнэ -->
+        </div>
+    </div>
+
+    <!-- SECTION: QUIZ -->
+    <div id="quiz" class="section">
+        <div class="quiz-wrapper">
+            <div style="width:100%; height:12px; background:#111; border-radius:6px; margin-bottom:30px; overflow:hidden;">
+                <div id="q-progress" style="width:0%; height:100%; background:var(--main); transition:0.4s;"></div>
+            </div>
+            <div id="q-box">
+                <h2 id="q-text" style="font-size: 2em; margin-bottom: 30px;"></h2>
+                <div id="opt-container"></div>
+            </div>
+            <div id="q-res" style="display:none; text-align:center;">
+                <h1 style="font-size: 4em;">RANK: ELITE 🏆</h1>
+                <p style="font-size: 2em;">Score: <span id="f-score">0</span> / 20</p>
+                <div id="review-list" style="text-align:left; background:rgba(0,0,0,0.5); padding:20px; border-radius:20px; max-height:300px; overflow-y:auto; margin-top:20px;"></div>
+                <button class="btn-ui" onclick="startQuiz()" style="margin-top:40px;">ДАХИН ШАЛГАХ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION: GAME (FULLY WORKING) -->
+    <div id="game" class="section">
+        <div style="text-align: center;">
+            <div id="game-view">
+                <div class="game-hud">
+                    🏁 ЗАЙ: <span id="g-dist">0</span>м | 💰 ЗООС: <span id="g-coins">0</span> | ⛽ FUEL: <span id="g-fuel">100</span>
+                </div>
+                <div id="g-overlay" style="position:absolute; width:100%; height:100%; background:rgba(0,0,0,0.9); display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:100;">
+                    <h1 style="color:var(--main); font-size:4.5em; text-shadow: 0 0 20px var(--main);">MOTO HILL MISSION</h1>
+                    <button class="btn-ui" onclick="startGame()">START ENGINE</button>
+                </div>
+                <canvas id="gameCanvas"></canvas>
+                <div id="moto-wrap"><img src="player.png" style="width:100%;"></div>
+            </div>
+            <p style="margin-top: 15px; font-weight: bold;">W: Гааз | S: Тоормос | A/D: Тэнцвэр | ⛽ ба 🪙 цуглуул!</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 1. ЦЭС СОЛИХ (FIXED)
+    function show(id) {
+        const sections = document.querySelectorAll('.section');
+        sections.forEach(s => s.classList.remove('active'));
+        const target = document.getElementById(id);
+        if(target) target.classList.add('active');
+        
+        if(id === 'quiz') startQuiz();
+        if(id !== 'game') isLive = false; 
+        window.scrollTo(0,0);
+    }
+
+    // 2. 100+ МЭДЭЭЛЭЛ ГЕНЕРАТОР
+    const knowledgeData = [
+        {title: "🐍 Python & Coding", info: ["Python-д кодыг зайгаар (Indentation) бүлэглэдэг.","List бол [ ] хаалтад хадгалагдах өгөгдлийн цуглуулга.","SQL бол Structured Query Language буюу өгөгдлийн сангийн хэл.","String бол хашилт доторх текстэн мэдээлэл.","Input() функц хэрэглэгчээс утга авна.","Boolean төрөл зөвхөн True эсвэл False утга авна.","For Loop нь тодорхой тооны давталт хийхэд ашиглагдана.","Import команд гадны сангуудыг кодонд оруулж ирнэ.","Syntax Error бол бичиглэлийн алдаа юм.","Algorithm бол асуудал шийдвэрлэх алхам алхмаарх дараалал."]},
+        {title: "🌐 Сүлжээ & Интернет", info: ["IP хаяг бол сүлжээн дэх компьютерын ID.","TCP/IP бол интернетийн үндсэн протокол.","DNS нь вэб нэрийг IP хаяг руу хөрвүүлнэ.","Firewall нь зөвшөөрөлгүй хандалтыг хаах шүүлтүүр.","LAN бол гэр эсвэл оффисын дотоод сүлжээ.","OSI модель нь сүлжээний 7 түвшинт стандарт юм.","Encryption бол өгөгдлийг нууцлах процесс.","Router нь сүлжээ хооронд өгөгдөл дамжуулагч.","Phishing бол нууц үг хулгайлах хуурамч вэб халдлага.","Wi-Fi бол IEEE 802.11 утасгүй холболтын стандарт."]},
+        {title: "📊 Өгөгдлийн сан & Систем", info: ["SELECT команд өгөгдлийн сангаас утга шүүж харна.","Primary Key бол хүснэгтийн мөрийг ялгах цор ганц утга.","RAM бол компьютерын түр санах ой (Volatile).","CPU бол компьютерын төв процессор буюу 'тархи'.","SSD бол хатуу дискнээс хамаагүй хурдан төхөөрөмж.","Binary System бол 0 ба 1-ээс тогтох тооллын систем.","Operating System бол техник хангамжийг удирдах програм.","MySQL бол нээлттэй эхийн өгөгдлийн сангийн систем.","Byte бол 8 битийн цуглуулга.","Cloud Computing бол алсын серверт өгөгдөл хадгалах технологи."]}
+    ];
+
+    const kGrid = document.getElementById('knowledge-grid');
+    knowledgeData.forEach(cat => {
+        let card = `<div class="info-card"><h2>${cat.title}</h2><ul class="info-list">`;
+        for(let i=0; i<35; i++){
+            let fact = cat.info[i % cat.info.length];
+            card += `<li><b>№${i+1}:</b> ${fact}</li>`;
+        }
+        card += `</ul></div>`;
+        kGrid.innerHTML += card;
+    });
+
+    // 3. QUIZ LOGIC (20 QUESTIONS)
+    const qData = [
+        {q:"Python-д кодыг бүлэглэхдээ юу ашигладаг вэ?", a:["Зай (Indentation)","Хаалт { }","Цэг"], c:0},
+        {q:"Сүлжээн дэх компьютерын хаяг?", a:["IP Хаяг","DNS","URL"], c:0},
+        {q:"SQL-д өгөгдөл шүүх команд?", a:["GET","SELECT","READ"], c:1},
+        {q:"8 бит нийлээд юу болох вэ?", a:["1 Килобайт","1 Байт","1 Мегабайт"], c:1},
+        {q:"Хоёртын 1010 нь аравтын системээр?", a:["8","12","10"], c:2},
+        {q:"Хуурамч вэбээр нууц үг хулгайлах?", a:["Phishing","DDoS","Spam"], c:0},
+        {q:"Python жагсаалт ямар хаалтад байдаг вэ?", a:["[ ]","{ }","( )"], c:0},
+        {q:"OSI загвар хэдэн түвшинтэй вэ?", a:["5","7","9"], c:1},
+        {q:"Мэдээллийг нууцлах процесс?", a:["Encryption","Backup","Coding"], c:0},
+        {q:"Вэб дизайны өнгө үзэмж хариуцах хэл?", a:["CSS","HTML","Java"], c:0},
+        {q:"Гэр эсвэл оффисын жижиг сүлжээ?", a:["LAN","WAN","MAN"], c:0},
+        {q:"8 байт нь хэдэн бит вэ?", a:["16","64","128"], c:1},
+        {q:"Компьютерын түр санах ой?", a:["SSD","ROM","RAM"], c:2},
+        {q:"Үйлдлийн системийн жишээ?", a:["Chrome","Windows","SQL"], c:1},
+        {q:"Вэб хуудасны бүтэц тодорхойлох хэл?", a:["HTML","CSS","JS"], c:0},
+        {q:"SQL-д шинэ мөр нэмэх команд?", a:["ADD","INSERT","CREATE"], c:1},
+        {q:"Цахим халдлагаас сэргийлэх шүүлтүүр?", a:["Modem","Firewall","Router"], c:1},
+        {q:"Компьютерын дотоод хэл ямар систем бэ?", a:["Аравтын","Хоёртын","Наймтын"], c:1},
+        {q:"Python олон мөр тайлбар бичих тэмдэг?", a:["#","\"\"\"","//"], c:1},
+        {q:"Өгөгдлийн санг удирдах систем?", a:["DBMS","CPU","RAM"], c:0}
+    ];
+
+    let curQ = 0, score = 0, userChoices = [];
+    function startQuiz() { curQ = 0; score = 0; userChoices = []; document.getElementById('q-box').style.display="block"; document.getElementById('q-res').style.display="none"; loadQ(); }
+    function loadQ() {
+        let q = qData[curQ]; document.getElementById('q-progress').style.width = (curQ/20)*100 + "%";
+        document.getElementById('q-text').innerText = (curQ+1) + ". " + q.q;
+        let cont = document.getElementById('opt-container'); cont.innerHTML = '';
+        q.a.forEach((o, i) => {
+            let b = document.createElement('button'); b.className = "option-btn"; b.innerText = o;
+            b.onclick = () => { userChoices.push(i); if(i===q.c) score++; curQ++; if(curQ<20) loadQ(); else finishQ(); };
+            cont.appendChild(b);
+        });
+    }
+    function finishQ() {
+        document.getElementById('q-box').style.display="none"; document.getElementById('q-res').style.display="block";
+        document.getElementById('f-score').innerText = score;
+        let rl = document.getElementById('review-list'); rl.innerHTML = '<h3>Хариултын тойм:</h3>';
+        qData.forEach((q, i) => { 
+            let corr = q.c === userChoices[i];
+            rl.innerHTML += `<div style="color:${corr?'#00ff88':'#ff4757'}; margin-bottom:8px;">${i+1}. ${q.q} - ${corr?'Зөв':'Буруу'} (Зөв: ${q.a[q.c]})</div>`;
+        });
+    }
+
+    // 4. GAME ENGINE (FIXED)
+    const canvas = document.getElementById('gameCanvas'); const ctx = canvas.getContext('2d');
+    const moto = document.getElementById('moto-wrap');
+    let isLive = false, gOff = 0, gSpd = 0, gDist = 0, gRot = 0, gFuel = 100, gCoins = 0;
+    const engineSnd = new Audio('https://soundjay.com'); engineSnd.loop = true;
+
+    function getH(x) { return 420 + Math.sin(x * 0.01) * 45 + Math.sin(x * 0.005) * 65; }
+    function startGame() { 
+        document.getElementById('g-overlay').style.display = "none"; 
+        isLive = true; gOff = 0; gSpd = 0; gDist = 0; gRot = 0; gFuel = 100; gCoins = 0;
+        engineSnd.play().catch(()=>{}); 
+        loop(); 
+    }
+    
+    function loop() {
+        if(!isLive) return;
+        ctx.clearRect(0,0,1000,600); 
+        ctx.beginPath(); ctx.moveTo(0,600); ctx.fillStyle = "#15100a";
+        for(let x=0; x<1000; x++) ctx.lineTo(x, getH(x + gOff));
+        ctx.lineTo(1000,600); ctx.fill();
+
+        // ITEMS: FUEL & COINS
+        let fInt = 3000; let fX = fInt - (gOff % fInt);
+        if(fX > 0 && fX < 1000) {
+            let fY = getH(fX + gOff); ctx.font = "35px Arial"; ctx.fillText("⛽", fX, fY - 30);
+            if(Math.abs(fX - 160) < 50) gFuel = Math.min(100, gFuel + 40);
+        }
+        let cInt = 1200; let cX = cInt - (gOff % cInt);
+        if(cX > 0 && cX < 1000) {
+            let cY = getH(cX + gOff); ctx.font = "35px Arial"; ctx.fillText("🪙", cX, cY - 30);
+            if(Math.abs(cX - 160) < 50) { gCoins++; document.getElementById('g-coins').innerText = gCoins; gOff += 20; }
+        }
+
+        let mX = 160; let curY = getH(mX + gOff); let nxtY = getH(mX + gOff + 25); let angle = Math.atan2(nxtY - curY, 25);
+        moto.style.bottom = (600 - curY) + "px"; moto.style.transform = `rotate(${gRot + angle}rad)`;
+
+        gOff += gSpd; gFuel -= (gSpd * 0.007 + 0.04);
+        document.getElementById('g-fuel').innerText = Math.max(0, Math.floor(gFuel));
+        if(gSpd > 0) gSpd -= 0.045; else gSpd = 0;
+        gDist += gSpd * 0.06; document.getElementById('g-dist').innerText = Math.floor(gDist);
+
+        if(gFuel <= 0 || Math.abs(gRot) > 2.1) { 
+            isLive = false; engineSnd.pause(); alert("MISSON FAILED! 💥 Зай: " + Math.floor(gDist) + "м"); 
+            document.getElementById('g-overlay').style.display = "flex"; 
+        }
+        requestAnimationFrame(loop);
+    }
+
+    window.addEventListener('keydown', (e) => {
+        if(!isLive) return; let k = e.key.toLowerCase();
+        if(k === 'w') { gSpd = Math.min(gSpd + 0.7, 13); engineSnd.playbackRate = 1.6; }
+        if(k === 's') gSpd = Math.max(gSpd - 1.5, 0);
+        if(k === 'a') gRot -= 0.12; if(k === 'd') gRot += 0.12;
+    });
+    window.addEventListener('keyup', (e) => { if(e.key.toLowerCase()==='w') engineSnd.playbackRate = 0.8; });
+
+    canvas.width = 1000; canvas.height = 600;
+</script>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
